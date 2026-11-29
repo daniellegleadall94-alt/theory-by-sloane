@@ -1,3 +1,4 @@
+import {validEmailCampaign} from '../src/emailModel.ts';
 import {validateSocial} from '../src/socialModel.ts';
 import {validCustomFields} from '../src/customFields.ts';
 import {notificationReady} from './notification-schedule.mjs';
@@ -95,6 +96,7 @@ export function createWorkspaceLayer(db,{emailConfigured=()=>false}={}){
    for(const field of ['objectiveIds','assetIds'])if(!Array.isArray(data[field])||data[field].length>100||data[field].some(id=>typeof id!=='string'))fail(400,'Choose valid content links.');
    for(const [field,linkedKind] of links)for(const id of Array.isArray(data[field])?data[field]:data[field]?[data[field]]:[]){const linked=one('SELECT * FROM workspace_records WHERE scope=? AND kind=? AND external_id=?',scopeOf(userId,org),linkedKind,id);if(!linked||!canRead(userId,linked)||field==='parentContentId'&&!JSON.parse(linked.data).contentIdea||field==='performanceIds'&&!JSON.parse(linked.data).performanceMeasure)fail(400,'Choose accessible content links in this workspace.');const units=unitsOf(linked);if(units.length&&(!data.unitIds?.length||data.unitIds.some(id=>!units.includes(id))))fail(400,'Content links must cover the same companies.');}
   }
+  if(kind==='email'&&(data?.emailStudio||existing&&JSON.parse(existing.data).emailStudio)&&!validEmailCampaign(data))fail(400,'Check email campaign content, status and URLs.');
   if(kind==='contact'&&(data?.contactDirectory||existing&&JSON.parse(existing.data).contactDirectory)&&!validContact(data))fail(400,'Check contact name, type, email and website.');
   if(kind==='strategy'&&(data?.strategyBuilder||existing&&JSON.parse(existing.data).strategyBuilder)&&!options.strategyBuilder)fail(403,'Use the strategy builder to update this record.');
   if(kind==='kpi'&&(data?.performanceMeasure||existing&&JSON.parse(existing.data).performanceMeasure)){
