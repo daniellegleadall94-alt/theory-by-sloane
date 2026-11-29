@@ -1,5 +1,5 @@
 export const marketingTools=[
- {id:'email',name:'Email marketing',category:'Campaigns',description:'Build campaigns, reuse templates and preview your emails.',kind:'email',status:'Email studio',note:'Email sending is not connected yet.'},
+ {id:'email',name:'Email marketing',category:'Campaigns',description:'Build campaigns, reuse templates and preview your emails.',kind:'email',status:'Email studio',note:'Review audiences, schedule campaigns and track delivery once sending is configured.'},
  {id:'social',name:'Social media',category:'Campaigns',description:'Plan posts, organise media and build a consistent posting calendar.',kind:'post',status:'Social studio',note:'Connect accounts when platform setup is enabled.'},
  {id:'content',name:'Content planning',category:'Campaigns',description:'Turn ideas into briefs and track the tasks that bring them to life.',kind:'content',status:'Available',note:''},
  {id:'qr',name:'QR code generator',category:'Utilities',description:'Create downloadable QR codes for print, events and campaigns.',kind:'',status:'Coming soon',note:'Add to your profile for when this tool becomes available.'},
