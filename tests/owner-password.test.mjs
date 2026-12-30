@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {join,resolve,dirname,basename} from 'node:path';
 import {createCompanyApi} from '../server/company-api.mjs';
 
 test('Theory password owner sign-in requires an explicit grant and revokes access on account or permission changes',async()=>{
@@ -43,5 +43,5 @@ test('Theory password owner sign-in requires an explicit grant and revokes acces
   edit(db=>db.prepare('UPDATE user_restrictions SET suspended=0 WHERE user_id=?').run(owner.body.user.id));await login(email,nextPassword);
   for(let i=0;i<5;i++)assert.equal((await login(email,'bad password')).status,401);assert.equal((await login(email,nextPassword)).status,429);
   const audit=edit(db=>JSON.stringify(db.prepare('SELECT actor,action,target FROM owner_audit').all()));assert.ok(audit.includes('password-owner-access-granted'));assert.ok(!audit.includes(password));assert.ok(!audit.includes(nextPassword));assert.ok(!audit.includes('bad password'));
- }finally{await new Promise(r=>server.close(r));api.close();assert.ok(resolve(directory).startsWith(resolve(tmpdir())+'\\theory-owner-password-'));rmSync(directory,{recursive:true,force:true})}
+ }finally{await new Promise(r=>server.close(r));api.close();assert.equal(dirname(resolve(directory)),resolve(tmpdir()));assert.ok(basename(directory).startsWith('theory-owner-password-'));rmSync(directory,{recursive:true,force:true})}
 });

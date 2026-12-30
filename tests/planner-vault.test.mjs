@@ -5,7 +5,7 @@ import {createCompanyApi} from '../server/company-api.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {join,resolve,dirname,basename} from 'node:path';
 
 test('planner actions are atomic, private lists do not leak, metadata vaults isolate owners and enforce grants',async()=>{
  const folder=mkdtempSync(join(tmpdir(),'theory-planner-vault-')),databasePath=join(folder,'test.sqlite');let api=createCompanyApi({databasePath}),server=createServer(api.middleware);
@@ -101,5 +101,5 @@ test('planner actions are atomic, private lists do not leak, metadata vaults iso
   assert.equal((await request(member.cookie,'personal/data/account/member-private','PUT',{...retained,title:'Still private after leaving'})).status,200);
   const edited=(await request(member.cookie,'personal/data/account/member-private')).body.record;
   assert.equal((await request(member.cookie,'personal/data/account/member-private','PUT',{...edited,associatedOrganisationId:null})).status,200);
- }finally{await new Promise(r=>server.close(r));api.close();assert.ok(resolve(folder).startsWith(resolve(tmpdir())+'\\theory-planner-vault-'));rmSync(folder,{recursive:true,force:true})}
+ }finally{await new Promise(r=>server.close(r));api.close();assert.equal(dirname(resolve(folder)),resolve(tmpdir()));assert.ok(basename(folder).startsWith('theory-planner-vault-'));rmSync(folder,{recursive:true,force:true})}
 });
