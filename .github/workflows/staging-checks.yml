@@ -1,0 +1,45 @@
+name: Isolated staging checks
+on:
+  push:
+    branches: [development, 'development/**', 'codex/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: staging-checks-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  APP_ENV: staging
+  DATA_CLASSIFICATION: synthetic
+  PAYMENTS_MODE: sandbox
+  EMAIL_DELIVERY: capture
+  SMS_DELIVERY: capture
+  SOCIAL_PUBLISHING: disabled
+  EXTERNAL_WRITES: disabled
+  SEARCH_INDEXING_ENABLED: 'false'
+  NEXT_TELEMETRY_DISABLED: '1'
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.24.0'
+      - name: Test isolation rules
+        run: node --test operations/staging-preflight.test.mjs
+      - name: Check staging configuration
+        run: node operations/staging-preflight.mjs
+      - name: Source check 1
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Source check 2
+        run: |
+          npm test
+      - name: Source check 3
+        run: |
+          npm run build

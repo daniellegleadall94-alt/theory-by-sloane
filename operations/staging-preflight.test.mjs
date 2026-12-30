@@ -1,0 +1,8 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {stagingPreflight} from './staging-preflight.mjs'
+const safe=()=>({APP_ENV:'staging',DATA_CLASSIFICATION:'synthetic',PAYMENTS_MODE:'sandbox',EMAIL_DELIVERY:'capture',SMS_DELIVERY:'capture',SOCIAL_PUBLISHING:'disabled',EXTERNAL_WRITES:'disabled',SEARCH_INDEXING_ENABLED:'false',SITE_URL:'http://127.0.0.1:4193'})
+test('synthetic staging configuration is accepted',()=>assert.equal(stagingPreflight(safe()).ok,true))
+test('live Stripe credentials and customer-capable delivery/backup secrets are rejected without revealing values',()=>{for(const [key,value] of [['STRIPE_SECRET_KEY','sk_live_test-sentinel'],['STRIPE_PUBLISHABLE_KEY','pk_live_test-sentinel'],['RESEND_API_KEY','private-sentinel'],['BACKUP_EXPORT_TOKEN','private-sentinel'],['TWILIO_AUTH_TOKEN','private-sentinel']]){try{stagingPreflight({...safe(),[key]:value});assert.fail()}catch(e){assert.ok(e.message.includes(key));assert.ok(!e.message.includes(value))}}})
+test('production services cannot be used as staging origins',()=>{assert.throws(()=>stagingPreflight({...safe(),CMS_BACKEND_ORIGIN:'https://production.example.test'}),/approved staging/);assert.equal(stagingPreflight({...safe(),CMS_BACKEND_ORIGIN:'https://staging.example.test'},{stagingOrigins:['https://staging.example.test']}).ok,true)})
+test('missing isolation labels and enabled external writes fail closed',()=>{for(const field of ['DATA_CLASSIFICATION','PAYMENTS_MODE','EMAIL_DELIVERY','SMS_DELIVERY','SOCIAL_PUBLISHING','EXTERNAL_WRITES','SEARCH_INDEXING_ENABLED'])assert.throws(()=>stagingPreflight({...safe(),[field]:''}))})

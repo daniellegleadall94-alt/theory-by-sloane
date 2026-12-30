@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "project": "theory-by-sloane",
+  "owner": "daniellegleadall94-alt",
+  "workBranch": "development",
+  "liveBranches": [
+    "main"
+  ],
+  "productionRelease": "manual-owner-approval",
+  "githubReviewerGateVerified": true,
+  "hostVerified": false,
+  "stagingOrigins": [],
+  "data": "synthetic",
+  "payments": "sandbox",
+  "outboundDelivery": "capture",
+  "outboundPublishing": "disabled",
+  "automaticProductionDeployment": "must-be-disabled-at-host",
+  "baselineCommit": "b9cc5e3c728a9102229564109365227da06b9f5a",
+  "unresolved": [
+    "Host auto-deploy controls and dedicated staging runtime",
+    "Separate storage, synthetic fixtures, sandbox payments and callbacks",
+    "Production access restricted to owner/release process"
+  ]
+}
